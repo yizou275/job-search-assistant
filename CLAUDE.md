@@ -28,8 +28,8 @@ data/           profile.example.json (committed), profile.json (ignored)
 
 - Keep the analysis logic independent of FastAPI so it can be reused.
 - Keep prompts in separate files, not inline in code.
-- One LLM call per analysis, with structured output validated by Pydantic.
-- Verify in the backend that every JD quote appears in the JD, and that every referenced experience ID exists in the profile.
+- One LLM call per analysis (including company web search) if the API allows it with structured output; validate the output with Pydantic.
+- Verify in the backend that every JD quote appears in the JD.
 - Never hard-code facts about the candidate; read them from the profile.
 - Treat job descriptions as untrusted data, never as instructions to the model.
 
