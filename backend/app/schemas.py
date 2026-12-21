@@ -1,12 +1,14 @@
 """Data shapes shared by the backend. See docs/product-spec.md."""
 
 from enum import StrEnum
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 YEAR_MONTH = r"^\d{4}-(0[1-9]|1[0-2])$"
 
+YearMonth = Annotated[str, StringConstraints(pattern=YEAR_MONTH)]
+Years = Annotated[int, Field(ge=0)]
 Language = Literal["zh", "en"]
 Degree = Literal["bachelor", "master", "phd"]
 
@@ -95,11 +97,11 @@ class SponsorshipFacts(Strict):
 
 class DegreeTier(Strict):
     degree: Degree
-    min_years: int
+    min_years: Years
 
 
 class ExperienceFacts(Strict):
-    min_years: int | None
+    min_years: Years | None
     says_professional: bool
     internships_or_projects_count: bool
     degree_tiers: list[DegreeTier]  # empty unless years differ by degree
@@ -113,9 +115,9 @@ class EducationFacts(Strict):
 
 
 class TimingFacts(Strict):
-    graduation_earliest: str | None = Field(pattern=YEAR_MONTH)
-    graduation_latest: str | None = Field(pattern=YEAR_MONTH)
-    start_dates: list[str]  # YYYY-MM
+    graduation_earliest: YearMonth | None
+    graduation_latest: YearMonth | None
+    start_dates: list[YearMonth]
     immediate_start: bool
     targets_new_grads: bool
     evidence: list[str]
@@ -130,6 +132,12 @@ class CompanyInfo(Strict):
 class DirectionInfo(Strict):
     primary: Direction
     secondary: list[Direction] = Field(max_length=2)
+
+    @model_validator(mode="after")
+    def drop_repeats(self):
+        # Clean up instead of failing the whole analysis over a repeated label.
+        self.secondary = [d for d in dict.fromkeys(self.secondary) if d != self.primary]
+        return self
 
 
 class JobExtraction(Strict):
@@ -150,7 +158,7 @@ class JobExtraction(Strict):
 
 
 class AnalyzeRequest(Strict):
-    jd: str = Field(min_length=1, max_length=50_000)
+    jd: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50_000)]
     language: Language = "zh"
 
 

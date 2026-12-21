@@ -16,17 +16,15 @@ export default function ResultView({ result }: { result: AnalysisResult }) {
   ]
 
   return (
-    <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-4">
-      {result.warnings.map((warning) => (
-        <p key={warning} className="rounded bg-amber-100 p-2 text-sm text-amber-900">
+    <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-4 break-words">
+      {result.warnings.map((warning, index) => (
+        <p key={index} className="rounded bg-amber-100 p-2 text-sm text-amber-900">
           {warning}
         </p>
       ))}
       <div>
         <p className="text-xl font-semibold">{recommendation.verdict}</p>
-        <p>
-          {job.title} · {job.company} · {job.location}
-        </p>
+        <p>{[job.title, job.company, job.location].filter(Boolean).join(' · ')}</p>
         <p className="text-slate-600">{recommendation.summary}</p>
       </div>
       <div className="flex flex-wrap gap-2 text-sm">
@@ -46,8 +44,8 @@ export default function ResultView({ result }: { result: AnalysisResult }) {
         Ownership: {result.ownership} · Company: {company_info.size}. {company_info.what_they_do}
       </p>
       <ul className="list-disc pl-5 text-sm text-slate-600">
-        {recommendation.uncertainties.map((item) => (
-          <li key={item}>{item}</li>
+        {recommendation.uncertainties.map((item, index) => (
+          <li key={index}>{item}</li>
         ))}
       </ul>
     </section>

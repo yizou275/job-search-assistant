@@ -13,4 +13,4 @@ def load_profile(data_dir: Path = DATA_DIR) -> tuple[Profile, bool]:
     is_example = not path.exists()
     if is_example:
         path = data_dir / "profile.example.json"
-    return Profile.model_validate_json(path.read_text(encoding="utf-8")), is_example
+    return Profile.model_validate_json(path.read_text(encoding="utf-8-sig")), is_example
