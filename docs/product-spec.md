@@ -9,7 +9,24 @@ Paste a job description (JD) and decide within 30 seconds whether to apply based
 - One round trip per analysis: **JD text + candidate profile + output language → one JSON result**.
 - All facts about the candidate (graduation date, degree, work authorization, sponsorship needs, preferences) come from the local profile. None are hard-coded in prompts or code.
 
-The LLM only extracts facts from the JD. The backend applies the rules below and computes the verdict, so the profile is never sent to the LLM.
+## Who decides what
+
+- The LLM reads the JD and judges each of four checks (sponsorship and work authorization, experience, education, timing) by the screening rules below. Each check has a level, a short reason, and verbatim quotes.
+- The backend verifies the quotes and computes the verdict from the levels and the role direction.
+- The LLM receives the JD plus the profile's education, work authorization, and preferred locations. It never receives names or resumes. Preferred directions are used only by the backend.
+
+### Levels
+
+| Level | Meaning | Caps the verdict at |
+|---|---|---|
+| `pass` | Meets the requirement | no cap |
+| `not_mentioned` | The JD says nothing | no cap |
+| `unclear` | Stated, but vague, contradictory, or not covered by the rules; the user should check | no cap, highlighted |
+| `stretch` | Possible but a reach | `stretch` |
+| `low` | Clear risk | `low_priority` |
+| `blocker` | Hard mismatch | `not_eligible` |
+
+The LLM also reports the input quality: `complete`, `partial` (show the result with a warning), or `not_a_jd` (return an error instead of a verdict).
 
 ## Verdicts
 
@@ -19,7 +36,7 @@ The LLM only extracts facts from the JD. The backend applies the rules below and
 
 Only **required** qualifications can lower or block a verdict. Preferred qualifications never do.
 
-### Skip (`not_eligible`)
+### Skip (`blocker`)
 
 - The candidate needs sponsorship now or later, and the JD rules out sponsorship both now and in the future.
 - The JD requires citizenship, permanent residency, "US person" status, or a security clearance that the candidate's status does not satisfy.
@@ -28,25 +45,25 @@ Only **required** qualifications can lower or block a verdict. Preferred qualifi
 - The graduation window excludes the candidate's graduation date.
 - The required start date is earlier than the candidate's graduation date. If there are several start cohorts and any is on or after graduation, do not skip.
 
-Every skip must quote the JD, and the backend verifies that the quote appears in the JD. If verification fails, the verdict becomes `low_priority` with a warning to check manually.
+Every blocker must quote the JD. The backend checks each quote, ignoring case, spacing, and curly punctuation. A blocker with no quote or a quote that is not in the JD is downgraded to `low` with a warning. Unmatched quotes on other levels only add a warning.
 
-### Capped at `low_priority`
+### Level `low`
 
 - The JD says "we do not sponsor visas" without mentioning the future, and the candidate needs sponsorship.
 - The JD requires 1+ years of professional experience and does not say internships count.
 - "Master's or equivalent experience" for a candidate without a Master's (mark as needing confirmation).
 - "Start immediately / ASAP" with no date, unless the JD explicitly welcomes the candidate's graduating class.
 
-### Capped at `stretch`
+### Level `stretch`
 
 - The JD asks for 1–2 years of experience, without the word "professional" and without mentioning internships.
 
-### Flag only (no effect on the verdict)
+### No effect on the verdict
 
-- "Must be authorized to work in the US" with nothing about sponsorship: likely fine, needs confirmation.
+- "Must be authorized to work in the US" with nothing about sponsorship: `unclear` (likely fine, needs confirmation).
 - Sponsorship is not mentioned: label it `not_mentioned`. Never assume the employer does not sponsor.
-- A security clearance that is only preferred.
-- Location does not match the candidate's preferences.
+- A security clearance that is only preferred: `unclear`.
+- Location does not match the candidate's preferences: noted in the uncertainties.
 
 ### Pass
 
@@ -59,10 +76,10 @@ Every skip must quote the JD, and the backend verifies that the quote appears in
 
 ### How the verdict is computed
 
-1. If any skip rule matches, the verdict is `not_eligible`.
+1. An internship, or any `blocker`, gives `not_eligible`.
 2. Otherwise start from `worth_applying`.
 3. Raise it to `strongly_recommend` if the JD explicitly targets new grads or the candidate's graduating class, or if the primary direction is one of the candidate's preferred directions. A direction that is not preferred never lowers the verdict.
-4. Apply the caps above last. No boost exceeds a cap.
+4. Apply the strictest cap from the four checks last. No boost exceeds a cap.
 
 ## Vibe check
 
@@ -103,11 +120,13 @@ Size (`big_tech` / `mid` / `startup` / `unknown`) and one sentence on what the c
 
 ```json
 {
+  "warnings": [],
   "job": {"title": "", "company": "", "location": "", "type": "full_time", "salary": null, "summary": ["up to three lines on responsibilities"]},
   "recommendation": {"verdict": "", "new_grad": false, "summary": "", "uncertainties": []},
-  "sponsorship": {"status": "", "evidence": [], "note": ""},
-  "experience": {"status": "", "evidence": [], "note": ""},
-  "education": {"status": "", "evidence": [], "note": ""},
+  "sponsorship": {"level": "", "reason": "", "quotes": []},
+  "experience": {"level": "", "reason": "", "quotes": []},
+  "education": {"level": "", "reason": "", "quotes": []},
+  "timing": {"level": "", "reason": "", "quotes": []},
   "direction": {"primary": "", "secondary": []},
   "tags": [],
   "ownership": "",
@@ -129,5 +148,5 @@ Skills and detailed experiences will be added when skill matching or resume sugg
 
 ## UI and language
 
-- The verdict is shown at the top, with four indicators: sponsorship, experience, education, direction.
+- The verdict is shown at the top, with indicators for sponsorship, experience, education, timing, plus the role direction.
 - The output language is chosen before analysis: Chinese (default) or English. Quotes from the JD stay in the original English.

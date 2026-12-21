@@ -1,10 +1,12 @@
 import type { AnalysisResult, Check } from './types'
 
-const STATUS_STYLE: Record<Check['status'], string> = {
+const LEVEL_STYLE: Record<Check['level'], string> = {
   pass: 'bg-green-100 text-green-900',
-  caution: 'bg-amber-100 text-amber-900',
-  blocker: 'bg-red-100 text-red-900',
   not_mentioned: 'bg-slate-200 text-slate-700',
+  unclear: 'bg-yellow-200 text-yellow-900',
+  stretch: 'bg-amber-100 text-amber-900',
+  low: 'bg-orange-200 text-orange-900',
+  blocker: 'bg-red-100 text-red-900',
 }
 
 export default function ResultView({ result }: { result: AnalysisResult }) {
@@ -13,6 +15,7 @@ export default function ResultView({ result }: { result: AnalysisResult }) {
     ['Sponsorship', result.sponsorship],
     ['Experience', result.experience],
     ['Education', result.education],
+    ['Timing', result.timing],
   ]
 
   return (
@@ -29,14 +32,27 @@ export default function ResultView({ result }: { result: AnalysisResult }) {
       </div>
       <div className="flex flex-wrap gap-2 text-sm">
         {checks.map(([label, check]) => (
-          <span key={label} className={`rounded px-2 py-1 ${STATUS_STYLE[check.status]}`}>
-            {label}: {check.status}
+          <span key={label} className={`rounded px-2 py-1 ${LEVEL_STYLE[check.level]}`}>
+            {label}: {check.level}
           </span>
         ))}
         <span className="rounded bg-blue-100 px-2 py-1 text-blue-900">
           Direction: {direction.primary}
         </span>
       </div>
+      <dl className="space-y-2 text-sm">
+        {checks.map(([label, check]) => (
+          <div key={label}>
+            <dt className="font-medium">{label}</dt>
+            <dd>{check.reason}</dd>
+            {check.quotes.map((quote, index) => (
+              <dd key={index} className="border-l-2 border-slate-300 pl-2 text-slate-600">
+                “{quote}”
+              </dd>
+            ))}
+          </div>
+        ))}
+      </dl>
       <p className="text-sm text-slate-600">
         {[...direction.secondary, ...result.tags].join(' · ')}
       </p>

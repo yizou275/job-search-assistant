@@ -28,7 +28,8 @@ data/           profile.example.json (committed), profile.json (ignored)
 
 - Keep the analysis logic independent of FastAPI so it can be reused.
 - Keep prompts in separate files, not inline in code.
-- The LLM only extracts facts from the JD; `rules.py` computes the verdict. Do not send the profile to the LLM.
+- The LLM judges each check (level, reason, quotes); `rules.py` verifies quotes and computes the verdict.
+- Send the LLM only the profile's education, work authorization, and preferred locations.
 - One LLM call per analysis (including company web search) if the API allows it with structured output; validate the output with Pydantic.
 - Verify in the backend that every JD quote appears in the JD.
 - Never hard-code facts about the candidate; read them from the profile.
@@ -56,7 +57,7 @@ This is a public repository.
 - Cover ambiguous requirement wording with test cases.
 - Report any check that could not be run.
 
-Current state: end-to-end skeleton. `analyzer.extract` returns fixed data and `rules.evaluate` is a placeholder.
+Current state: end-to-end skeleton. `rules.py` is implemented; `analyzer.assess` still returns fixed data.
 
 ## Commands
 

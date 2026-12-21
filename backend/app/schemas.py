@@ -7,8 +7,6 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_vali
 
 YEAR_MONTH = r"^\d{4}-(0[1-9]|1[0-2])$"
 
-YearMonth = Annotated[str, StringConstraints(pattern=YEAR_MONTH)]
-Years = Annotated[int, Field(ge=0)]
 Language = Literal["zh", "en"]
 Degree = Literal["bachelor", "master", "phd"]
 
@@ -42,7 +40,7 @@ class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-# --- Candidate profile (local file, never sent to the LLM) ---
+# --- Candidate profile (local file) ---
 
 
 class Education(Strict):
@@ -69,7 +67,7 @@ class Profile(Strict):
     preferences: Preferences
 
 
-# --- Facts extracted from the job description by the LLM ---
+# --- The LLM's assessment of the job description ---
 
 
 class JobInfo(Strict):
@@ -81,46 +79,21 @@ class JobInfo(Strict):
     summary: list[str] = Field(max_length=3)
 
 
-class SponsorshipFacts(Strict):
-    policy: Literal[
-        "offers",
-        "rejects_now_and_future",
-        "rejects_unspecified",
-        "work_authorization_only",
-        "ambiguous",
-        "not_mentioned",
-    ]
-    required_residency: Literal["none", "citizen", "citizen_or_permanent_resident"]
-    clearance: Literal["required", "preferred", "not_mentioned"]
-    evidence: list[str]
+class Level(StrEnum):
+    """How one requirement affects the candidate. See docs/product-spec.md."""
+
+    PASS = "pass"
+    NOT_MENTIONED = "not_mentioned"
+    UNCLEAR = "unclear"  # stated, but too vague or contradictory to judge
+    STRETCH = "stretch"
+    LOW = "low"
+    BLOCKER = "blocker"
 
 
-class DegreeTier(Strict):
-    degree: Degree
-    min_years: Years
-
-
-class ExperienceFacts(Strict):
-    min_years: Years | None
-    says_professional: bool
-    internships_or_projects_count: bool
-    degree_tiers: list[DegreeTier]  # empty unless years differ by degree
-    evidence: list[str]
-
-
-class EducationFacts(Strict):
-    required_degree: Degree | None
-    or_equivalent_experience: bool
-    evidence: list[str]
-
-
-class TimingFacts(Strict):
-    graduation_earliest: YearMonth | None
-    graduation_latest: YearMonth | None
-    start_dates: list[YearMonth]
-    immediate_start: bool
-    targets_new_grads: bool
-    evidence: list[str]
+class Check(Strict):
+    level: Level
+    reason: str
+    quotes: list[str]  # copied verbatim from the JD
 
 
 class CompanyInfo(Strict):
@@ -140,12 +113,14 @@ class DirectionInfo(Strict):
         return self
 
 
-class JobExtraction(Strict):
+class JobAssessment(Strict):
+    input_quality: Literal["complete", "partial", "not_a_jd"]
     job: JobInfo
-    sponsorship: SponsorshipFacts
-    experience: ExperienceFacts
-    education: EducationFacts
-    timing: TimingFacts
+    sponsorship: Check  # includes citizenship, residency, and clearance
+    experience: Check
+    education: Check
+    timing: Check  # graduation window and start date
+    new_grad: bool
     direction: DirectionInfo
     tags: list[str] = Field(max_length=5)
     ownership: Literal["high", "normal", "unclear"]
@@ -169,12 +144,6 @@ class Recommendation(Strict):
     uncertainties: list[str]
 
 
-class Check(Strict):
-    status: Literal["pass", "caution", "blocker", "not_mentioned"]
-    evidence: list[str]
-    note: str
-
-
 class AnalysisResult(Strict):
     warnings: list[str]  # things that make this result less trustworthy
     job: JobInfo
@@ -182,6 +151,7 @@ class AnalysisResult(Strict):
     sponsorship: Check
     experience: Check
     education: Check
+    timing: Check
     direction: DirectionInfo
     tags: list[str]
     ownership: Literal["high", "normal", "unclear"]

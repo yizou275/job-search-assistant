@@ -4,7 +4,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from .analyzer import analyze
+from .analyzer import NotAJobDescription, analyze
 from .profile import load_profile
 from .schemas import AnalyzeRequest
 
@@ -28,7 +28,10 @@ def main() -> None:
         parser.error("the JD must be non-empty UTF-8 text of at most 50,000 characters")
     if is_example:
         print("Using the example profile. Create data/profile.json.", file=sys.stderr)
-    result = analyze(request.jd, profile, request.language)
+    try:
+        result = analyze(request.jd, profile, request.language)
+    except NotAJobDescription as error:
+        parser.error(str(error))
     print(result.model_dump_json(indent=2))
 
 

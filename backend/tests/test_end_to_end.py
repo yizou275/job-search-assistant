@@ -12,7 +12,7 @@ def test_analyze_returns_placeholder_result():
 
     assert response.status_code == 200
     body = response.json()
-    assert body["recommendation"]["verdict"] == "worth_applying"
+    assert body["recommendation"]["verdict"] == "strongly_recommend"
     assert body["warnings"][0].startswith("Placeholder")
 
 

@@ -2,7 +2,7 @@
 
 A personal project that reads a job description and helps decide whether to apply. See `docs/product-spec.md`.
 
-**Status:** skeleton. Results are fixed placeholder data; no LLM is called yet.
+**Status:** skeleton. The verdict logic works, but the assessment it runs on is fixed placeholder data; no LLM is called yet.
 
 ## Setup
 

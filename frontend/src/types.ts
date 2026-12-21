@@ -9,9 +9,9 @@ export type Verdict =
   | 'not_eligible'
 
 export interface Check {
-  status: 'pass' | 'caution' | 'blocker' | 'not_mentioned'
-  evidence: string[]
-  note: string
+  level: 'pass' | 'not_mentioned' | 'unclear' | 'stretch' | 'low' | 'blocker'
+  reason: string
+  quotes: string[]
 }
 
 export interface AnalysisResult {
@@ -33,6 +33,7 @@ export interface AnalysisResult {
   sponsorship: Check
   experience: Check
   education: Check
+  timing: Check
   direction: { primary: string; secondary: string[] }
   tags: string[]
   ownership: 'high' | 'normal' | 'unclear'
