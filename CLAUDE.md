@@ -15,10 +15,10 @@ This is an MVP: favor practical usefulness and fast iteration.
 - LLM: Anthropic Claude API, with a configurable model
 - Runs on localhost; no database, authentication, or deployment
 
-## Layout (planned)
+## Layout
 
 ```
-backend/app/    main.py (POST /analyze), analyzer.py, schemas.py, prompt.md
+backend/app/    main.py (POST /analyze), cli.py, analyzer.py, rules.py, profile.py, schemas.py, prompt.md
 backend/tests/
 frontend/src/
 data/           profile.example.json (committed), profile.json (ignored)
@@ -28,6 +28,7 @@ data/           profile.example.json (committed), profile.json (ignored)
 
 - Keep the analysis logic independent of FastAPI so it can be reused.
 - Keep prompts in separate files, not inline in code.
+- The LLM only extracts facts from the JD; `rules.py` computes the verdict. Do not send the profile to the LLM.
 - One LLM call per analysis (including company web search) if the API allows it with structured output; validate the output with Pydantic.
 - Verify in the backend that every JD quote appears in the JD.
 - Never hard-code facts about the candidate; read them from the profile.
@@ -55,4 +56,8 @@ This is a public repository.
 - Cover ambiguous requirement wording with test cases.
 - Report any check that could not be run.
 
-Setup and test commands will be added here and to `README.md` once the code exists.
+Current state: end-to-end skeleton. `analyzer.extract` returns fixed data and `rules.evaluate` is a placeholder.
+
+## Commands
+
+See `README.md` for setup. Tests: `cd backend && .venv/bin/python -m pytest`. Frontend check: `cd frontend && npm run build`. `frontend/src/types.ts` mirrors `schemas.py`; change them together.

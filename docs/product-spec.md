@@ -9,6 +9,8 @@ Paste a job description (JD) and decide within 30 seconds whether to apply based
 - One round trip per analysis: **JD text + candidate profile + output language → one JSON result**.
 - All facts about the candidate (graduation date, degree, work authorization, sponsorship needs, preferences) come from the local profile. None are hard-coded in prompts or code.
 
+The LLM only extracts facts from the JD. The backend applies the rules below and computes the verdict, so the profile is never sent to the LLM.
+
 ## Verdicts
 
 `strongly_recommend` / `worth_applying` / `stretch` / `low_priority` / `not_eligible`

@@ -1,0 +1,13 @@
+# Personal data and secrets
+data/profile.json
+.env
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo

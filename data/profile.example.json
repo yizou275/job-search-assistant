@@ -1,0 +1,17 @@
+{
+  "education": {
+    "degree": "bachelor",
+    "graduation_date": "2030-05"
+  },
+  "work_authorization": {
+    "status": "F-1",
+    "needs_sponsorship": true,
+    "us_citizen": false,
+    "permanent_resident": false,
+    "security_clearance": false
+  },
+  "preferences": {
+    "directions": ["backend", "data_engineering"],
+    "locations": ["Springfield", "Remote"]
+  }
+}
