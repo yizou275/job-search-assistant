@@ -53,3 +53,7 @@ cd backend && .venv/bin/python -m app.cli path/to/jd.txt
 ```bash
 cd backend && .venv/bin/python -m pytest
 ```
+
+## Future improvements
+
+- Look into analysis latency (a request takes several seconds).
