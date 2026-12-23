@@ -1,72 +1,48 @@
 """Analysis pipeline. Independent of the web layer."""
 
+import json
+from pathlib import Path
+
+from .llm import MODEL, AnalysisError, request_assessment
 from .rules import evaluate
 from .schemas import AnalysisResult, JobAssessment, Language, Profile
 
-PLACEHOLDER_WARNING = "Placeholder result: the job description was not analyzed."
+__all__ = ["AnalysisError", "NotAJobDescription", "analyze"]
+
+PROMPT_PATH = Path(__file__).with_name("prompt.md")
 
 
 class NotAJobDescription(ValueError):
     """The input is not a job description, so there is no verdict to give."""
 
 
-def assess(jd: str, profile: Profile, language: Language) -> JobAssessment:
-    """Ask for a judgment on each requirement.
-
-    Placeholder: returns the same fictional data for any input. The LLM call
-    will replace this body. It may send the profile's education, work
-    authorization, and preferred locations, and nothing else from the profile.
-    """
-    return JobAssessment.model_validate(
-        {
-            "input_quality": "complete",
-            "job": {
-                "title": "Software Engineer, New Grad",
-                "company": "ExampleCo",
-                "location": "Springfield",
-                "type": "full_time",
-                "salary": None,
-                "summary": ["Build and operate backend services."],
-            },
-            "sponsorship": {
-                "level": "not_mentioned",
-                "reason": "The posting does not mention sponsorship.",
-                "quotes": [],
-            },
-            "experience": {
-                "level": "pass",
-                "reason": "The range starts at zero and internships count.",
-                "quotes": ["0-2 years of experience, internships count"],
-            },
-            "education": {
-                "level": "pass",
-                "reason": "A bachelor's degree is accepted.",
-                "quotes": ["BS in Computer Science or related field"],
-            },
-            "timing": {
-                "level": "unclear",
-                "reason": "The start date is described only as flexible.",
-                "quotes": ["flexible start date"],
-            },
-            "new_grad": True,
-            "direction": {"primary": "backend", "secondary": ["infra"]},
-            "tags": ["Python", "AWS"],
-            "ownership": "high",
-            "company_info": {
-                "size": "startup",
-                "what_they_do": "A fictional logistics software company.",
-                "sources": [],
-            },
-            "summary": "Fictional backend role used to test the app.",
-            "uncertainties": ["Sponsorship is not mentioned."],
-        }
+def build_message(jd: str, profile: Profile, language: Language) -> str:
+    """Only these profile fields are sent to the API."""
+    candidate = {
+        "education": profile.education.model_dump(),
+        "work_authorization": profile.work_authorization.model_dump(),
+        "preferred_locations": profile.preferences.locations,
+    }
+    return (
+        f"<candidate>\n{json.dumps(candidate)}\n</candidate>\n"
+        f"<output_language>{language}</output_language>\n"
+        f"<job_description>\n{jd}\n</job_description>"
     )
 
 
+def assess(jd: str, profile: Profile, language: Language) -> tuple[JobAssessment, str]:
+    """Ask the model to judge each requirement. Return (assessment, model used)."""
+    return request_assessment(PROMPT_PATH.read_text(encoding="utf-8"), build_message(jd, profile, language))
+
+
 def analyze(jd: str, profile: Profile, language: Language = "zh") -> AnalysisResult:
-    assessment = assess(jd, profile, language)
+    assessment, model = assess(jd, profile, language)
     if assessment.input_quality == "not_a_jd":
         raise NotAJobDescription("This does not look like a job description.")
+    # Company web search is not connected, so no source link can be trusted.
+    company = assessment.company_info.model_copy(update={"sources": []})
+    assessment = assessment.model_copy(update={"company_info": company})
     result = evaluate(assessment, profile, jd)
-    result.warnings.insert(0, PLACEHOLDER_WARNING)
+    if not model.startswith(MODEL):
+        result.warnings.append(f"Answered by the fallback model {model}.")
     return result

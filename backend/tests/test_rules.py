@@ -6,9 +6,10 @@ from app.main import app
 from app.profile import DATA_DIR
 from app.rules import CHECKS, evaluate
 from app.schemas import JobAssessment, Profile
+from sample import SAMPLE
 
 PROFILE = Profile.model_validate_json((DATA_DIR / "profile.example.json").read_text())
-BASE = analyzer.assess("any", PROFILE, "en").model_dump(mode="json")
+BASE = SAMPLE
 JD = "We don’t sponsor visas.\nRequires 5+ years   of EXPERIENCE."
 
 
@@ -119,7 +120,7 @@ def test_partial_input_is_flagged():
 
 
 def test_text_that_is_not_a_jd_gets_no_verdict(monkeypatch, capsys, tmp_path):
-    monkeypatch.setattr(analyzer, "assess", lambda *args: make(quality="not_a_jd"))
+    monkeypatch.setattr(analyzer, "assess", lambda *args: (make(quality="not_a_jd"), "claude-opus-5-5"))
 
     response = TestClient(app).post("/analyze", json={"jd": "my grocery list"})
     assert response.status_code == 422

@@ -7,7 +7,7 @@ Paste a job description (JD) and decide within 30 seconds whether to apply based
 - Only full-time roles are evaluated. Internships are labeled "not evaluated in this version".
 - Technical skill matching and resume suggestions are out of scope for now.
 - One round trip per analysis: **JD text + candidate profile + output language → one JSON result**.
-- All facts about the candidate (graduation date, degree, work authorization, sponsorship needs, preferences) come from the local profile. None are hard-coded in prompts or code.
+- Dates, degree, and preferences come from the local profile. The work authorization rules are written for one kind of candidate: needs sponsorship, not a citizen or permanent resident, no security clearance.
 
 ## Who decides what
 
@@ -34,45 +34,24 @@ The LLM also reports the input quality: `complete`, `partial` (show the result w
 
 ## Screening rules
 
-Only **required** qualifications can lower or block a verdict. Preferred qualifications never do.
+The full wording the LLM follows is in `backend/app/prompt.md`; keep the two in step. Only required qualifications lower a verdict. The exceptions are a preferred security clearance and a preferred Master's or PhD.
 
-### Skip (`blocker`)
+| Check | `blocker` | `low` | `stretch` | `unclear` | `pass` |
+|---|---|---|---|---|---|
+| Sponsorship | Citizenship, residency, "US person", or clearance required; no sponsorship now or in the future; no sponsorship including OPT | "We do not sponsor" without more detail; "permanent" or "unrestricted" authorization; clearance preferred | No sponsorship, but OPT explicitly accepted | Only "must be authorized to work" | Sponsorship offered or OPT welcomed, with no refusal |
+| Experience | 2+ professional years; 3+ years of any kind | 1 year or less professional; "1+", "1-2", or 2 years; industry experience or Senior/Staff with no number | 1 year or less, not professional | 3+ years in a role aimed at students; years tied to one technology | Minimum 0; internships or projects count; years only preferred |
+| Education | Higher degree required, including "Master's or equivalent" | | Master's or PhD preferred | Must be enrolled or return to school | Candidate's degree accepted |
+| Timing | Graduation window excludes the candidate; start required before graduation | Immediate start with no date; degree required at application | | Start time too coarse to compare | Window and start date fit |
 
-- The candidate needs sponsorship now or later, and the JD rules out sponsorship both now and in the future.
-- The JD requires citizenship, permanent residency, "US person" status, or a security clearance that the candidate's status does not satisfy.
-- The JD requires 3+ years of experience and does not say internships or academic projects count.
-- The JD requires a degree higher than the candidate has or will have at graduation (for example, a required Master's or PhD for a Bachelor's candidate).
-- The graduation window excludes the candidate's graduation date.
-- The required start date is earlier than the candidate's graduation date. If there are several start cohorts and any is on or after graduation, do not skip.
+- A check the JD says nothing about is `not_mentioned`. Never assume the employer does not sponsor.
+- Tiers by degree use the candidate's degree. Among alternative ways to qualify, use the most favorable.
+- Immediate start is `pass` if the JD welcomes the candidate's graduating class. Several start cohorts are fine if any is after graduation.
+- The major is not a filter, and GPA requirements are ignored.
+- A location outside the preferred ones is noted in the uncertainties only.
+
+Within one check: a specific exception overrides the general rule; separate requirements take the most severe level (`blocker` > `low` > `stretch` > `unclear` > `pass` > `not_mentioned`); contradicting statements about one requirement are `unclear`.
 
 Every blocker must quote the JD. The backend checks each quote, ignoring case, spacing, and curly punctuation. A blocker with no quote or a quote that is not in the JD is downgraded to `low` with a warning. Unmatched quotes on other levels only add a warning.
-
-### Level `low`
-
-- The JD says "we do not sponsor visas" without mentioning the future, and the candidate needs sponsorship.
-- The JD requires 1+ years of professional experience and does not say internships count.
-- "Master's or equivalent experience" for a candidate without a Master's (mark as needing confirmation).
-- "Start immediately / ASAP" with no date, unless the JD explicitly welcomes the candidate's graduating class.
-
-### Level `stretch`
-
-- The JD asks for 1–2 years of experience, without the word "professional" and without mentioning internships.
-
-### No effect on the verdict
-
-- "Must be authorized to work in the US" with nothing about sponsorship: `unclear` (likely fine, needs confirmation).
-- Sponsorship is not mentioned: label it `not_mentioned`. Never assume the employer does not sponsor.
-- A security clearance that is only preferred: `unclear`.
-- Location does not match the candidate's preferences: noted in the uncertainties.
-
-### Pass
-
-- The experience range starts at 0 (for example, "0–2 years").
-- Any number of years, when the JD explicitly counts internships or academic projects.
-- The JD explicitly welcomes the candidate's work authorization or offers sponsorship. If it also rules out future sponsorship, the skip rule wins.
-- "Bachelor's or Master's" and "Master's preferred".
-- When requirements differ by degree (for example, "BS + 2 years or MS + 0 years"), use the tier that matches the candidate's degree.
-- The major is not used as a filter.
 
 ### How the verdict is computed
 
@@ -114,7 +93,7 @@ Based on what the person does day to day, not on technology names. Exactly one p
 
 ### Company
 
-Size (`big_tech` / `mid` / `startup` / `unknown`) and one sentence on what the company does, from a light web search (one or two searches) with source links. If nothing reliable is found, or the name is ambiguous, use `unknown` instead of guessing. Company information does not affect the verdict.
+Size (`big_tech` / `mid` / `startup` / `unknown`) and one sentence on what the company does. For now this comes from the model's own knowledge: it is unverified, may be outdated, and has no source links. A web search with sources may be added later. Company information does not affect the verdict.
 
 ## Output
 
@@ -148,5 +127,5 @@ Skills and detailed experiences will be added when skill matching or resume sugg
 
 ## UI and language
 
-- The verdict is shown at the top, with indicators for sponsorship, experience, education, timing, plus the role direction.
+- The verdict is shown at the top, with indicators for sponsorship, experience, education, timing, plus the role direction. When any check is `unclear`, the verdict carries a "needs confirmation" mark.
 - The output language is chosen before analysis: Chinese (default) or English. Quotes from the JD stay in the original English.

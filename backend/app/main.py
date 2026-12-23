@@ -1,7 +1,8 @@
 """HTTP layer."""
 
 from fastapi import FastAPI, HTTPException
-from .analyzer import NotAJobDescription, analyze
+
+from .analyzer import AnalysisError, NotAJobDescription, analyze
 from .profile import load_profile
 from .schemas import AnalysisResult, AnalyzeRequest
 
@@ -21,6 +22,8 @@ def analyze_endpoint(request: AnalyzeRequest) -> AnalysisResult:
         result = analyze(request.jd, profile, request.language)
     except NotAJobDescription as error:
         raise HTTPException(422, str(error)) from error
+    except AnalysisError as error:
+        raise HTTPException(502, str(error)) from error
     if is_example:
         result.warnings.append(EXAMPLE_PROFILE_WARNING)
     return result

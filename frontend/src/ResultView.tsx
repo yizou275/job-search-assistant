@@ -26,7 +26,14 @@ export default function ResultView({ result }: { result: AnalysisResult }) {
         </p>
       ))}
       <div>
-        <p className="text-xl font-semibold">{recommendation.verdict}</p>
+        <p className="text-xl font-semibold">
+          {recommendation.verdict}
+          {checks.some(([, check]) => check.level === 'unclear') && (
+            <span className="ml-2 rounded bg-yellow-200 px-2 py-1 align-middle text-sm font-normal text-yellow-900">
+              Needs confirmation
+            </span>
+          )}
+        </p>
         <p>{[job.title, job.company, job.location].filter(Boolean).join(' · ')}</p>
         <p className="text-slate-600">{recommendation.summary}</p>
       </div>
@@ -57,7 +64,8 @@ export default function ResultView({ result }: { result: AnalysisResult }) {
         {[...direction.secondary, ...result.tags].join(' · ')}
       </p>
       <p className="text-sm">
-        Ownership: {result.ownership} · Company: {company_info.size}. {company_info.what_they_do}
+        Ownership: {result.ownership} · Company: {company_info.size}. {company_info.what_they_do}{' '}
+        <span className="text-xs text-slate-500">(unverified)</span>
       </p>
       <ul className="list-disc pl-5 text-sm text-slate-600">
         {recommendation.uncertainties.map((item, index) => (
