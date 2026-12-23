@@ -64,7 +64,8 @@ export default function ResultView({ result }: { result: AnalysisResult }) {
         {[...direction.secondary, ...result.tags].join(' · ')}
       </p>
       <p className="text-sm">
-        Ownership: {result.ownership} · Company: {company_info.size}. {company_info.what_they_do}
+        Ownership: {result.ownership} · Company: {company_info.size}. {company_info.what_they_do}{' '}
+        <span className="text-xs text-slate-500">(unverified)</span>
       </p>
       <ul className="list-disc pl-5 text-sm text-slate-600">
         {recommendation.uncertainties.map((item, index) => (

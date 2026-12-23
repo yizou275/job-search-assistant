@@ -119,7 +119,7 @@ The field of study does not matter. Ignore GPA requirements.
   - `other`: anything else, such as QA or quant
 - `tags`: up to five technology names that matter for the role.
 - `ownership`: `high` if the JD clearly expects the person to own work from design to operation; `normal` if it describes scoped work within a team; `unclear` otherwise.
-- `company_info`: if a web search tool is available, search the company name once or twice. `size` is `big_tech` (a large, well-known technology company), `startup`, `mid` (any other established company, including large non-tech employers), or `unknown`. `what_they_do` is one sentence, and `sources` lists the pages you used. Without reliable results, or if the name is ambiguous, use `unknown`, `null`, and an empty list. Search for the company only; never include anything about the candidate in a query.
+- `company_info`: answer from what you already know about the company. `size` is `big_tech` (a large, well-known technology company), `startup`, `mid` (any other established company, including large non-tech employers), or `unknown`. `what_they_do` is one sentence. If you do not recognize the company, or the name is ambiguous, use what the JD says about it, otherwise `unknown` and `null`. Leave `sources` empty.
 - `summary`: one or two sentences on what stands out about this role.
 - `uncertainties`: anything the candidate should verify that the four checks do not already cover, including a location outside the preferred locations.
 

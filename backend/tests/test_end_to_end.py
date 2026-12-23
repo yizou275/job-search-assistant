@@ -13,7 +13,8 @@ def test_analyze_returns_a_result():
     assert response.status_code == 200
     body = response.json()
     assert body["recommendation"]["verdict"] == "strongly_recommend"
-    assert body["company_info"]["size"] == "unknown"
+    assert body["company_info"]["size"] == "startup"
+    assert body["company_info"]["sources"] == []
 
 
 def test_empty_jd_is_rejected():

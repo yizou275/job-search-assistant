@@ -101,3 +101,11 @@ def test_cli_exits_with_the_message(api, monkeypatch, capsys, tmp_path):
         cli.main()
     assert exit_info.value.code == 1
     assert "declined" in capsys.readouterr().err
+
+
+def test_company_info_is_kept_but_links_are_dropped(api):
+    data = {**SAMPLE, "company_info": {"size": "mid", "what_they_do": "Makes maps.", "sources": ["https://x.test"]}}
+    api.result = response(output=JobAssessment.model_validate(data))
+    info = analyzer.analyze("x", PROFILE).company_info
+
+    assert (info.size, info.what_they_do, info.sources) == ("mid", "Makes maps.", [])

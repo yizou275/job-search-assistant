@@ -5,12 +5,11 @@ from pathlib import Path
 
 from .llm import MODEL, AnalysisError, request_assessment
 from .rules import evaluate
-from .schemas import AnalysisResult, CompanyInfo, JobAssessment, Language, Profile
+from .schemas import AnalysisResult, JobAssessment, Language, Profile
 
 __all__ = ["AnalysisError", "NotAJobDescription", "analyze"]
 
 PROMPT_PATH = Path(__file__).with_name("prompt.md")
-NO_COMPANY_SEARCH = CompanyInfo(size="unknown", what_they_do=None, sources=[])
 
 
 class NotAJobDescription(ValueError):
@@ -40,8 +39,9 @@ def analyze(jd: str, profile: Profile, language: Language = "zh") -> AnalysisRes
     assessment, model = assess(jd, profile, language)
     if assessment.input_quality == "not_a_jd":
         raise NotAJobDescription("This does not look like a job description.")
-    # Company web search is not connected yet, so never show recalled company facts.
-    assessment = assessment.model_copy(update={"company_info": NO_COMPANY_SEARCH})
+    # Company web search is not connected, so no source link can be trusted.
+    company = assessment.company_info.model_copy(update={"sources": []})
+    assessment = assessment.model_copy(update={"company_info": company})
     result = evaluate(assessment, profile, jd)
     if not model.startswith(MODEL):
         result.warnings.append(f"Answered by the fallback model {model}.")

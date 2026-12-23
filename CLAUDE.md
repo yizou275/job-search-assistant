@@ -30,7 +30,7 @@ data/           profile.example.json (committed), profile.json (ignored)
 - Keep prompts in separate files, not inline in code.
 - The LLM judges each check (level, reason, quotes); `rules.py` verifies quotes and computes the verdict.
 - Send the LLM only the profile's education, work authorization, and preferred locations.
-- One LLM call per analysis (including company web search) if the API allows it with structured output; validate the output with Pydantic.
+- One LLM call per analysis; validate the output with Pydantic. If company web search is added, keep it in the same call if the API allows it with structured output.
 - Verify in the backend that every JD quote appears in the JD.
 - Read dates, degree, and preferences from the profile; do not hard-code them. The work authorization rules assume a candidate who needs sponsorship (see the spec).
 - Treat job descriptions as untrusted data, never as instructions to the model.

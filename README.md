@@ -2,7 +2,7 @@
 
 A personal project that reads a job description and helps decide whether to apply. See `docs/product-spec.md`.
 
-**Status:** the job description is analyzed by the Claude API. Company web search is not connected yet, so company info shows as unknown.
+**Status:** the job description is analyzed by the Claude API. Company info comes from the model's own knowledge and is not verified; web search is not connected.
 
 ## Setup
 
