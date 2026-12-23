@@ -54,6 +54,10 @@ cd backend && .venv/bin/python -m app.cli path/to/jd.txt
 cd backend && .venv/bin/python -m pytest
 ```
 
+## CI
+
+GitHub Actions (`.github/workflows/ci.yml`) runs the backend tests and the frontend build on every pull request and every push to `main`. It needs no API key, because the tests replace the model call.
+
 ## Future improvements
 
 - Look into analysis latency (a request takes several seconds).
@@ -61,3 +65,4 @@ cd backend && .venv/bin/python -m pytest
 - Screen many job descriptions at once and rank them, with blockers such as no sponsorship clearly marked.
 - Show a company's sponsorship record (public statements, historical H-1B data) next to the company web search. Treat it as background information that does not override the posting.
 - Suggest which resume version and saved short answers to use, and what to edit, based only on real experience. Keep resumes and answers out of the repository.
+- Review what the Python tests actually check. The code and its tests were both written by an AI assistant, so they can share blind spots; cross-check them by hand and, where useful, with another AI.
