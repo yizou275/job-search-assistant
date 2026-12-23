@@ -57,3 +57,7 @@ cd backend && .venv/bin/python -m pytest
 ## Future improvements
 
 - Look into analysis latency (a request takes several seconds).
+- Describe the role's "vibe": what kind of person the posting is looking for, for example mission-driven, fast builder, deeply technical, comfortable with ambiguity, experienced in a specific stack, or heavy use of AI coding tools. Start by collecting the phrases in real postings that signal each one, and quote them in the result.
+- Screen many job descriptions at once and rank them, with blockers such as no sponsorship clearly marked.
+- Show a company's sponsorship record (public statements, historical H-1B data) next to the company web search. Treat it as background information that does not override the posting.
+- Suggest which resume version and saved short answers to use, and what to edit, based only on real experience. Keep resumes and answers out of the repository.
