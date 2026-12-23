@@ -54,6 +54,10 @@ cd backend && .venv/bin/python -m app.cli path/to/jd.txt
 cd backend && .venv/bin/python -m pytest
 ```
 
+## CI
+
+GitHub Actions (`.github/workflows/ci.yml`) runs the backend tests and the frontend build on every pull request and every push to `main`. It needs no API key, because the tests replace the model call.
+
 ## Future improvements
 
 - Look into analysis latency (a request takes several seconds).
