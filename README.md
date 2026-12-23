@@ -65,3 +65,4 @@ GitHub Actions (`.github/workflows/ci.yml`) runs the backend tests and the front
 - Screen many job descriptions at once and rank them, with blockers such as no sponsorship clearly marked.
 - Show a company's sponsorship record (public statements, historical H-1B data) next to the company web search. Treat it as background information that does not override the posting.
 - Suggest which resume version and saved short answers to use, and what to edit, based only on real experience. Keep resumes and answers out of the repository.
+- Review what the Python tests actually check. The code and its tests were both written by an AI assistant, so they can share blind spots; cross-check them by hand and, where useful, with another AI.
