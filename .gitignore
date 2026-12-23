@@ -11,3 +11,6 @@ __pycache__/
 node_modules/
 dist/
 *.tsbuildinfo
+
+# Local job descriptions used for testing
+jd*.txt
