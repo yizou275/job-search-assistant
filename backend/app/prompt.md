@@ -33,47 +33,64 @@ For each of `sponsorship`, `experience`, `education`, and `timing`, give a `leve
 
 ### General rules
 
-- Only required qualifications can produce `stretch`, `low`, or `blocker`. Preferred, "nice to have", or "a plus" qualifications never do.
-- When a rule below matches, use its level. Use `unclear` only when no rule settles the question.
+- Only required qualifications can produce `stretch`, `low`, or `blocker`. Preferred, "nice to have", or "a plus" qualifications do not. The only exceptions are listed below: a preferred security clearance and a preferred Master's or PhD.
+- When a rule below matches, use its level. Use `unclear` when no rule settles the question.
 - Do not guess. Silence is `not_mentioned`, not a restriction.
-- If one check has several findings, use the most severe one.
+
+### When several findings apply to one check
+
+1. A specific exception overrides the general rule it narrows. For example, "no sponsorship, but OPT is accepted" is `stretch`, not `low`.
+2. Separate requirements that must all be met: use the most severe level (`blocker` > `low` > `stretch` > `unclear` > `pass` > `not_mentioned`). Mention any remaining doubt in the reason.
+3. Statements about the same requirement that contradict each other (for example, "0-2 years" in one place and "5+ years required" in another): use `unclear` and quote both.
 
 ### sponsorship (includes citizenship, residency, and clearance)
 
-If the candidate does not need sponsorship, sponsorship statements are not a problem; citizenship, residency, and clearance requirements still apply.
+These rules apply to a candidate who needs sponsorship, is not a citizen or permanent resident, and holds no security clearance.
 
-- `blocker`: the candidate needs sponsorship and the JD rules it out both now and in the future (for example, "without sponsorship now or in the future"). This wins even if the JD also welcomes the candidate's current status.
-- `blocker`: the JD requires citizenship, permanent residency, "US person" status, or a security clearance (including the ability to obtain one) that the candidate's status does not satisfy.
-- `low`: the JD says it does not sponsor visas without saying anything about the future, and the candidate needs sponsorship.
-- `unclear`: the JD only says the applicant must be authorized to work in the country. This is often fine but needs confirmation.
-- `unclear`: a security clearance is preferred, not required.
-- `pass`: the JD offers sponsorship or explicitly welcomes the candidate's work authorization.
+- `blocker`: citizenship, permanent residency, "US person" status, or a security clearance (including the ability to obtain one) is required.
+- `blocker`: sponsorship is ruled out both now and in the future (for example, "without sponsorship now or in the future").
+- `blocker`: the JD does not sponsor and says this includes OPT, or does not accept F-1 or OPT candidates.
+- `low`: the JD says it does not sponsor visas, without saying whether that includes OPT or the future.
+- `low`: "permanent", "unrestricted", or "without restriction" work authorization is required.
+- `low`: a security clearance is preferred.
+- `stretch`: the JD does not sponsor, but explicitly says OPT is accepted, and does not rule out future sponsorship.
+- `unclear`: the JD only says the applicant must be authorized to work in the country.
+- `pass`: the JD offers sponsorship or welcomes OPT, with no refusal anywhere.
 - `not_mentioned`: nothing about any of the above.
 
 ### experience
 
-Judge by the minimum years required. If requirements differ by degree (for example, "BS with 2 years, or MS with 0 years"), use the tier that matches the candidate's degree. If the JD offers alternative ways to qualify, use the one most favorable to the candidate.
+Judge by the minimum years required. "Professional" includes wording such as full-time or industry experience. If requirements differ by degree (for example, "BS with 2 years, or MS with 0 years"), use the tier that matches the candidate's degree. If the JD offers alternative ways to qualify, use the one most favorable to the candidate.
 
 - `pass`: the minimum is 0 (for example, "0-2 years").
 - `pass`: the JD says internships or academic projects count, whatever the number of years.
-- `blocker`: 3 or more years required, and internships or projects do not count.
-- `low`: 1 or 2 years of *professional* (or full-time, or industry) experience required, and internships do not count.
-- `stretch`: 1 or 2 years required, without "professional" or similar and without mentioning internships.
+- `pass`: the years are only preferred.
+- `stretch`: 1 year or less, not called professional (for example, "6 months" or "1 year", but not "1+ years").
+- `low`: 1 year or less of professional experience.
+- `low`: "1+ years", "1-2 years", or 2 years, not called professional.
+- `low`: industry experience is required with no number of years, or the title is Senior or Staff with no number of years.
+- `blocker`: 2 or more years of professional experience.
+- `blocker`: 3 or more years of general experience, professional or not.
+- `unclear`: 3 or more years, but the role is clearly aimed at students or new graduates.
+- `unclear`: the years are tied to one technology (for example, "3+ years of Python") and not called professional.
 
 ### education
 
-The field of study does not matter. Do not lower the level because of the candidate's major.
+The field of study does not matter. Ignore GPA requirements.
 
-- `pass`: the candidate's degree is accepted ("Bachelor's or Master's", "Master's preferred").
-- `blocker`: the JD requires a degree higher than the candidate has or will have at graduation.
-- `low`: "Master's or equivalent experience" and the candidate has no Master's. Say in the reason that this needs confirmation.
+- `pass`: the candidate's degree is accepted ("Bachelor's or Master's", "Bachelor's or equivalent").
+- `stretch`: a Master's or PhD the candidate does not have is preferred (for example, "Bachelor's required, Master's preferred").
+- `blocker`: a degree higher than the candidate has or will have at graduation is required. This includes "Master's or equivalent experience".
+- `unclear`: the applicant must be currently enrolled or return to school.
 
 ### timing (graduation window and start date)
 
 - `blocker`: the graduation window excludes the candidate's graduation date.
 - `blocker`: the required start date is before the candidate's graduation date. If there are several start dates and any is on or after graduation, this does not apply.
 - `low`: the JD asks to start immediately or as soon as possible with no date, unless it explicitly welcomes the candidate's graduating class.
-- `pass`: the stated window and start date fit.
+- `low`: the degree must already be completed at the time of application, and the candidate has not graduated.
+- `unclear`: the start time is too coarse to compare with the graduation date (for example, a season that could fall on either side of it).
+- `pass`: the stated window and start date are on or after graduation and fit.
 
 ## Quotes
 
