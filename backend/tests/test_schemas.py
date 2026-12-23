@@ -3,11 +3,10 @@ import copy
 import pytest
 from pydantic import ValidationError
 
-from app.analyzer import assess
-from app.profile import load_profile
 from app.schemas import JobAssessment
+from sample import SAMPLE
 
-VALID = assess("any", load_profile()[0], "en").model_dump(mode="json")
+VALID = SAMPLE
 
 
 def changed(path: str, value):
@@ -38,10 +37,7 @@ def test_missing_information_is_representable(path, value):
 @pytest.mark.parametrize(
     "path,value",
     [
-        ("job.summary", ["a", "b", "c", "d"]),
-        ("tags", ["a", "b", "c", "d", "e", "f"]),
         ("direction.primary", "rag"),
-        ("direction.secondary", ["ml", "infra", "data_analytics"]),
         ("input_quality", "garbage"),
         ("sponsorship.level", "flag"),
         ("experience.level", None),
@@ -58,3 +54,18 @@ def test_invalid_assessments_are_rejected(path, value):
 def test_repeated_directions_are_dropped(secondary, expected):
     data = changed("direction.secondary", secondary)
     assert JobAssessment.model_validate(data).direction.secondary == expected
+
+
+@pytest.mark.parametrize(
+    "path,value,kept",
+    [
+        ("job.summary", list("abcd"), 3),
+        ("tags", list("abcdefg"), 5),
+        ("direction.secondary", ["ml", "infra", "data_analytics"], 2),
+    ],
+)
+def test_long_lists_are_trimmed(path, value, kept):
+    result = JobAssessment.model_validate(changed(path, value))
+    for part in path.split("."):
+        result = getattr(result, part)
+    assert len(result) == kept

@@ -3,9 +3,17 @@
 from enum import StrEnum
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 YEAR_MONTH = r"^\d{4}-(0[1-9]|1[0-2])$"
+
+def at_most(limit: int):
+    """Trim an over-long list instead of failing the whole analysis.
+
+    The API does not enforce list lengths; the model only sees them as a hint.
+    """
+    return [AfterValidator(lambda items: items[:limit]), Field(json_schema_extra={"maxItems": limit})]
+
 
 Language = Literal["zh", "en"]
 Degree = Literal["bachelor", "master", "phd"]
@@ -76,7 +84,7 @@ class JobInfo(Strict):
     location: str | None
     type: Literal["full_time", "internship", "unknown"]
     salary: str | None
-    summary: list[str] = Field(max_length=3)
+    summary: Annotated[list[str], *at_most(3)]
 
 
 class Level(StrEnum):
@@ -104,12 +112,12 @@ class CompanyInfo(Strict):
 
 class DirectionInfo(Strict):
     primary: Direction
-    secondary: list[Direction] = Field(max_length=2)
+    secondary: list[Direction]  # trimmed to two below
 
     @model_validator(mode="after")
     def drop_repeats(self):
         # Clean up instead of failing the whole analysis over a repeated label.
-        self.secondary = [d for d in dict.fromkeys(self.secondary) if d != self.primary]
+        self.secondary = [d for d in dict.fromkeys(self.secondary) if d != self.primary][:2]
         return self
 
 
@@ -122,7 +130,7 @@ class JobAssessment(Strict):
     timing: Check  # graduation window and start date
     new_grad: bool
     direction: DirectionInfo
-    tags: list[str] = Field(max_length=5)
+    tags: Annotated[list[str], *at_most(5)]
     ownership: Literal["high", "normal", "unclear"]
     company_info: CompanyInfo
     summary: str

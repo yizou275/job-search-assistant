@@ -4,7 +4,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from .analyzer import NotAJobDescription, analyze
+from .analyzer import AnalysisError, NotAJobDescription, analyze
 from .profile import load_profile
 from .schemas import AnalyzeRequest
 
@@ -32,6 +32,8 @@ def main() -> None:
         result = analyze(request.jd, profile, request.language)
     except NotAJobDescription as error:
         parser.error(str(error))
+    except AnalysisError as error:
+        parser.exit(1, f"error: {error}\n")
     print(result.model_dump_json(indent=2))
 
 

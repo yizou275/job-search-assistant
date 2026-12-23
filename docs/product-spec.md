@@ -93,7 +93,7 @@ Based on what the person does day to day, not on technology names. Exactly one p
 
 ### Company
 
-Size (`big_tech` / `mid` / `startup` / `unknown`) and one sentence on what the company does, from a light web search (one or two searches) with source links. If nothing reliable is found, or the name is ambiguous, use `unknown` instead of guessing. Company information does not affect the verdict.
+Size (`big_tech` / `mid` / `startup` / `unknown`) and one sentence on what the company does, from a light web search (one or two searches) with source links. If nothing reliable is found, or the name is ambiguous, use `unknown` instead of guessing. Company information does not affect the verdict. Web search is not connected yet; until it is, company info is always `unknown`.
 
 ## Output
 

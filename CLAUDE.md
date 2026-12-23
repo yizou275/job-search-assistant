@@ -18,7 +18,7 @@ This is an MVP: favor practical usefulness and fast iteration.
 ## Layout
 
 ```
-backend/app/    main.py (POST /analyze), cli.py, analyzer.py, rules.py, profile.py, schemas.py, prompt.md
+backend/app/    main.py (POST /analyze), cli.py, analyzer.py, llm.py, rules.py, profile.py, schemas.py, prompt.md
 backend/tests/
 frontend/src/
 data/           profile.example.json (committed), profile.json (ignored)
@@ -57,7 +57,7 @@ This is a public repository.
 - Cover ambiguous requirement wording with test cases.
 - Report any check that could not be run.
 
-Current state: end-to-end skeleton. `rules.py` is implemented; `analyzer.assess` still returns fixed data.
+Current state: the analysis calls the Claude API (`backend/app/llm.py`). Company web search is not connected. Tests replace the API call (`backend/tests/conftest.py`); they must never reach the real API.
 
 ## Commands
 
