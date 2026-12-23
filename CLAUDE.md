@@ -40,6 +40,7 @@ data/           profile.example.json (committed), profile.json (ignored)
 - Keep changes focused. Avoid premature abstractions and unnecessary dependencies.
 - Discuss architectural changes and scope expansion before implementing them.
 - Write everything in the repository in English: docs, comments, commit messages. (The app's analysis output can be Chinese or English.)
+- Pull request descriptions have a short summary, then `Description` (what changed), `File Changes` (each file and what changed in it), and `Testing` (setup and numbered reviewer steps with expected results, plus what was already run and what was not).
 
 ## Privacy and security
 
